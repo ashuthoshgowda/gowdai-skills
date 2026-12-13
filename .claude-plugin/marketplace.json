@@ -1,0 +1,18 @@
+{
+  "name": "gowdai-skills",
+  "owner": {
+    "name": "the.gowdai"
+  },
+  "plugins": [
+    {
+      "name": "hooks",
+      "source": "./plugins/hooks",
+      "description": "Write the hook of a Reel, the first second that decides whether a person keeps watching."
+    },
+    {
+      "name": "unslop",
+      "source": "./plugins/unslop",
+      "description": "Take the AI-generated look out of a static design - an Instagram carousel, a still, a cover, an end card, a brand direction or a moodboard - so it looks made by a person for this one account."
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{intro}}">
+<style>
+/* Field Notes look: white paper, ink, one hot colour, thick rules, condensed black headlines. System fonts only. */
+:root{--hot:{{hot}};--ink:#0E0E0E;--paper:#FFFFFF;--muted:#555}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font:400 17px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:620px;margin:0 auto;padding:20px 18px 48px}
+.mast{display:flex;justify-content:space-between;font-weight:700;font-size:14px;border-bottom:6px solid var(--hot);padding-bottom:8px}
+h1{font-weight:900;font-stretch:condensed;letter-spacing:-.03em;line-height:.9;font-size:clamp(48px,14vw,88px);margin:18px 0 14px}
+h1 span{background:var(--hot);padding:0 .06em}
+.intro{font-size:18px;font-weight:700;max-width:30em}
+.meta{color:var(--muted);font-size:14px;margin-top:8px}
+.find{display:block;width:100%;margin:22px 0 6px;padding:12px 14px;font:inherit;border:3px solid var(--ink);border-radius:0;background:var(--paper)}
+.find:focus{outline:3px solid var(--hot);outline-offset:2px}
+.none{display:none;margin:16px 0;font-weight:700}
+.card{border-top:6px solid var(--ink);padding:16px 0 20px;margin-top:18px}
+.card h2{font-weight:900;font-stretch:condensed;letter-spacing:-.02em;font-size:40px;line-height:1}
+.card .what{font-size:19px;font-weight:700;margin:8px 0}
+.card p b{margin-right:4px}
+.dl{display:inline-block;margin:12px 0 8px;padding:12px 18px;background:var(--hot);color:var(--ink);font-weight:800;text-decoration:none;border:3px solid var(--ink);box-shadow:5px 6px 0 var(--ink)}
+.dl:active{transform:translate(3px,3px);box-shadow:2px 3px 0 var(--ink)}
+details{border:3px solid var(--ink);margin-top:10px}
+summary{cursor:pointer;padding:12px 14px;font-weight:800;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";float:right}
+details[open] summary::after{content:"\2212"}
+details ol{padding:0 14px 14px 34px}
+details li{margin:6px 0}
+code{font:14px/1.4 Menlo,monospace;background:#F1F1F1;padding:2px 4px;word-break:break-all}
+.cp{font:700 13px "Helvetica Neue",sans-serif;border:2px solid var(--ink);background:var(--paper);padding:2px 8px;margin-left:4px;cursor:pointer}
+a{color:var(--ink)}
+footer{border-top:6px solid var(--hot);margin-top:36px;padding-top:12px;font-size:14px;color:var(--muted)}
+footer p{margin:6px 0}
+</style>
+</head>
+<body>
+<main>
+<div class="mast"><span>Field notes</span><span>the.gowdai</span></div>
+<h1>Free skills <span>for Claude</span></h1>
+<p class="intro">{{intro}}</p>
+<p class="meta">{{count}} skills. Updated {{updated}}.</p>
+<label for="find" class="meta">Find a skill</label>
+<input id="find" class="find" type="search" placeholder="hooks, design, reels" autocomplete="off">
+<p class="none" id="none">No skill matches. Try another word.</p>
+{{cards}}
+<footer>
+<p>A skill is a folder of instructions that Claude reads when your task needs it. It runs nothing on its own.</p>
+<p>Source and licences: <a href="https://github.com/{{repo}}">github.com/{{repo}}</a>. Read a skill before you add it.</p>
+</footer>
+</main>
+<script>
+const find=document.getElementById('find'),cards=[...document.querySelectorAll('.card')],none=document.getElementById('none');
+find.addEventListener('input',()=>{const q=find.value.trim().toLowerCase();let shown=0;
+  for(const c of cards){const ok=!q||c.dataset.text.includes(q);c.hidden=!ok;shown+=ok}
+  none.style.display=shown?'none':'block'});
+for(const b of document.querySelectorAll('.cp'))b.addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(b.dataset.cp);b.textContent='Copied'}catch(e){b.textContent='Select and copy'}
+  setTimeout(()=>b.textContent='Copy',1500)});
+</script>
+</body>
+</html>

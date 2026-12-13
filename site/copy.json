@@ -1,0 +1,16 @@
+{
+  "intro": "Skills I use every day with Claude. Each one is a folder of plain instructions. Download it, add it to Claude, and ask.",
+  "updated": "13 December 2026",
+  "cards": {
+    "hooks": {
+      "what": "Write the first second of a Reel, then score it out of 12 before you film.",
+      "who": "Anyone who posts Reels and loses people in the first 3 seconds.",
+      "example": "\"Write 10 hooks for a Reel about my morning routine and score them.\""
+    },
+    "unslop": {
+      "what": "Take the AI look out of a carousel, a still or a cover, in seven passes.",
+      "who": "Anyone whose designs look like everyone else's AI template.",
+      "example": "\"Unslop this carousel\" with your slides attached."
+    }
+  }
+}
