@@ -114,6 +114,56 @@ class BuildTest(unittest.TestCase):
                 build.build(root, pathlib.Path(d) / "_site")
 
 
+class PromptTest(unittest.TestCase):
+    ITEMS = [
+        {"id": "plan-picker", "title": "Plan picker", "date": "2026-12-21", "text": "Group these.\n[paste]"},
+        {"id": "token-saver", "title": "Token saver", "date": "2026-12-22", "text": "Make it <short>."},
+    ]
+
+    def lib(self, d, items):
+        root = pathlib.Path(d) / "lib"
+        make_lib(root, {"alpha": "A."})
+        (root / "site/prompts.json").write_text(json.dumps(items))
+        return root
+
+    def test_only_prompts_whose_day_has_come(self):
+        import datetime
+        with tempfile.TemporaryDirectory() as d:
+            root = self.lib(d, self.ITEMS)
+            build.build(root, pathlib.Path(d) / "s", today=datetime.date(2026, 12, 21))
+            page = (pathlib.Path(d) / "s/index.html").read_text()
+            self.assertIn("Plan picker", page)
+            self.assertIn("Monday 21 December 2026", page)
+            self.assertNotIn("Token saver", page, "a future prompt stays off the page")
+
+    def test_newest_first_and_escaped(self):
+        import datetime
+        with tempfile.TemporaryDirectory() as d:
+            root = self.lib(d, self.ITEMS)
+            build.build(root, pathlib.Path(d) / "s", today=datetime.date(2026, 12, 23))
+            page = (pathlib.Path(d) / "s/index.html").read_text()
+            self.assertLess(page.index("Token saver"), page.index("Plan picker"))
+            self.assertIn("Make it &lt;short&gt;.", page)
+            self.assertNotIn("<short>", page)
+
+    def test_no_prompts_no_section(self):
+        import datetime
+        with tempfile.TemporaryDirectory() as d:
+            root = self.lib(d, [])
+            build.build(root, pathlib.Path(d) / "s", today=datetime.date(2026, 12, 23))
+            self.assertNotIn("Free prompts", (pathlib.Path(d) / "s/index.html").read_text())
+
+    def test_bad_entries_refused(self):
+        import datetime
+        day = datetime.date(2026, 12, 23)
+        for bad, msg in (([{**self.ITEMS[0], "date": "21 Dec"}], "YYYY-MM-DD"),
+                         ([self.ITEMS[0], self.ITEMS[0]], "unique"),
+                         ([{**self.ITEMS[0], "text": " "}], "title and a text")):
+            with self.subTest(msg=msg), tempfile.TemporaryDirectory() as d:
+                with self.assertRaisesRegex(build.BuildError, msg):
+                    build.build(self.lib(d, bad), pathlib.Path(d) / "s", today=day)
+
+
 class LibraryTest(unittest.TestCase):
     """The real library in this folder builds, and holds nothing private."""
 

@@ -1,16 +1,16 @@
 {
-  "intro": "Skills I use every day with Claude. Each one is a folder of plain instructions. Download it, add it to Claude, and ask.",
+  "intro": "Free skills I use every day to make this account with Claude. Each one is a file that teaches Claude one job. Download it, add it to Claude, and ask. New skills most days. Follow @the.gowdai for the next one.",
   "updated": "13 December 2026",
   "cards": {
     "hooks": {
-      "what": "Write the first second of a Reel, then score it out of 12 before you film.",
-      "who": "Anyone who posts Reels and loses people in the first 3 seconds.",
-      "example": "\"Write 10 hooks for a Reel about my morning routine and score them.\""
+      "what": "Writes the first second of a reel. Ten openings, each scored out of 12 as a stranger would see it.",
+      "who": "Anyone who posts reels and loses people at second 2.",
+      "example": "\"Write 10 hooks for a reel about my coffee shop's new cold brew.\""
     },
     "unslop": {
-      "what": "Take the AI look out of a carousel, a still or a cover, in seven passes.",
-      "who": "Anyone whose designs look like everyone else's AI template.",
-      "example": "\"Unslop this carousel\" with your slides attached."
+      "what": "Takes the \"made by AI\" look out of a slide, a cover or a poster. It finds the tells, then fixes them in 7 passes.",
+      "who": "Anyone whose designs look like every other AI post.",
+      "example": "\"Unslop this carousel cover.\" Then attach the image."
     }
   }
 }

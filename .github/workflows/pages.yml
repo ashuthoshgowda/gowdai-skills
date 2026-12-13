@@ -4,6 +4,9 @@ name: Pages
 on:
   push:
     branches: [main]
+  # Every day at 09:05 IST, so a prompt dated today appears after the 9 am post without a merge.
+  schedule:
+    - cron: "35 3 * * *"
   workflow_dispatch:
 permissions:
   contents: read

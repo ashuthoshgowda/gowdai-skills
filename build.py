@@ -6,6 +6,7 @@ Repo layout (one source per skill):
     plugins/<name>/skills/<name>/SKILL.md   (+ references/, scripts/)
     site/config.json   repo, marketplace name, owner, title, colour
     site/copy.json     page words: intro, and per skill what / who / example (optional)
+    site/prompts.json  free prompts, each with its date; one shows from its date (India time) on
     site/page.html     the page template
 
 Output (_site/, served by GitHub Pages):
@@ -20,6 +21,7 @@ Standard library only.
 from __future__ import annotations
 
 import argparse
+import datetime
 import html
 import json
 import pathlib
@@ -31,6 +33,7 @@ UPLOAD_KEYS = {"name", "description", "license", "compatibility", "metadata", "a
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 FRONT = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 SKIP = {".DS_Store", "__pycache__", "node_modules", ".pytest_cache"}
+IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))  # prompts go live on their day in India
 
 
 class BuildError(Exception):
@@ -142,11 +145,56 @@ def card(config: dict, fm: dict[str, str], words: dict[str, str]) -> str:
 </article>"""
 
 
-def page(template: str, config: dict, copy: dict, found) -> str:
+def load_prompts(root: pathlib.Path, today: datetime.date) -> list[dict]:
+    """The prompts from site/prompts.json whose date has come, newest first. A future prompt stays off the page.
+
+    Each entry: {"id": "plan-picker", "title": "Plan picker", "date": "2026-12-21", "text": "..."}.
+    """
+    f = root / "site/prompts.json"
+    data = json.loads(f.read_text(encoding="utf-8")) if f.is_file() else []
+    seen, live = set(), []
+    for p in data:
+        pid = p.get("id", "")
+        if not NAME.fullmatch(pid) or pid in seen:
+            raise BuildError(f"prompt id {pid!r} must be unique, lowercase letters, numbers and hyphens")
+        seen.add(pid)
+        if not p.get("title") or not p.get("text", "").strip():
+            raise BuildError(f"prompt {pid}: needs a title and a text")
+        try:
+            day = datetime.date.fromisoformat(p.get("date", ""))
+        except ValueError:
+            raise BuildError(f"prompt {pid}: date must be YYYY-MM-DD, not {p.get('date')!r}") from None
+        if day <= today:
+            live.append({**p, "day": day})
+    return sorted(live, key=lambda p: p["day"], reverse=True)
+
+
+def full_date(d: datetime.date) -> str:
+    return f"{d:%A} {d.day} {d:%B %Y}"
+
+
+def prompt_card(p: dict) -> str:
+    e = html.escape
+    text = p["text"].strip()
+    return f"""<article class="card prompt" id="{e(p['id'])}" data-text="{e((p['title'] + ' ' + text).lower())}">
+<p class="meta">{e(full_date(p['day']))}</p>
+<h2>{e(p['title'])}</h2>
+<pre>{e(text)}</pre>
+<button class="cp big" data-cp="{e(text)}">Copy prompt</button>
+</article>"""
+
+
+def prompts_section(prompts: list[dict]) -> str:
+    if not prompts:
+        return ""
+    return '<h2 class="sec">Free prompts</h2>\n' + "\n".join(prompt_card(p) for p in prompts) + '\n<h2 class="sec">Skills</h2>'
+
+
+def page(template: str, config: dict, copy: dict, found, prompts: list[dict] | None = None) -> str:
     cards = "\n".join(card(config, fm, copy.get("cards", {}).get(fm["name"], {})) for _, fm in found)
     values = {"title": config["title"], "intro": copy.get("intro", ""), "hot": config["hot"],
               "count": str(len(found)), "updated": copy.get("updated", ""), "repo": config["repo"]}
-    out = template.replace("{{cards}}", cards)
+    out = template.replace("{{cards}}", cards).replace("{{prompts}}", prompts_section(prompts or []))
     for k, v in values.items():
         out = out.replace("{{" + k + "}}", html.escape(v))
     left = re.findall(r"\{\{\w+\}\}", out)
@@ -155,15 +203,16 @@ def page(template: str, config: dict, copy: dict, found) -> str:
     return out
 
 
-def build(root: pathlib.Path, out: pathlib.Path) -> list[str]:
+def build(root: pathlib.Path, out: pathlib.Path, today: datetime.date | None = None) -> list[str]:
     config = json.loads((root / "site/config.json").read_text(encoding="utf-8"))
     copy_file = root / "site/copy.json"
     copy = json.loads(copy_file.read_text(encoding="utf-8")) if copy_file.is_file() else {}
     found = skills(root)
+    prompts = load_prompts(root, today or datetime.datetime.now(IST).date())
     for folder, fm in found:
         zip_skill(folder, out / "dl" / f"{fm['name']}.zip")
-    (out / "index.html").write_text(page((root / "site/page.html").read_text(encoding="utf-8"), config, copy, found),
-                                    encoding="utf-8")
+    (out / "index.html").write_text(page((root / "site/page.html").read_text(encoding="utf-8"), config, copy, found,
+                                         prompts), encoding="utf-8")
     mp = root / ".claude-plugin" / "marketplace.json"
     mp.parent.mkdir(exist_ok=True)
     mp.write_text(json.dumps(marketplace(config, found), indent=2) + "\n", encoding="utf-8")
@@ -174,9 +223,10 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--root", type=pathlib.Path, default=pathlib.Path("."))
     ap.add_argument("--out", type=pathlib.Path, default=pathlib.Path("_site"))
+    ap.add_argument("--today", type=datetime.date.fromisoformat, help="build as if on this date (YYYY-MM-DD), for a preview")
     args = ap.parse_args(argv)
     try:
-        names = build(args.root, args.out)
+        names = build(args.root, args.out, args.today)
     except BuildError as e:
         print(f"build: {e}", file=sys.stderr)
         return 2

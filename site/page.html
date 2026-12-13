@@ -34,6 +34,9 @@ details ol{padding:0 14px 14px 34px}
 details li{margin:6px 0}
 code{font:14px/1.4 Menlo,monospace;background:#F1F1F1;padding:2px 4px;word-break:break-all}
 .cp{font:700 13px "Helvetica Neue",sans-serif;border:2px solid var(--ink);background:var(--paper);padding:2px 8px;margin-left:4px;cursor:pointer}
+.sec{font-size:14px;font-weight:700;text-transform:none;margin-top:28px;color:var(--muted)}
+.prompt pre{white-space:pre-wrap;font:14px/1.5 Menlo,monospace;background:#F1F1F1;border-left:6px solid var(--hot);padding:12px 14px;margin:10px 0}
+.cp.big{font-size:15px;padding:10px 16px;border-width:3px;margin:4px 0 0;background:var(--hot)}
 a{color:var(--ink)}
 footer{border-top:6px solid var(--hot);margin-top:36px;padding-top:12px;font-size:14px;color:var(--muted)}
 footer p{margin:6px 0}
@@ -47,7 +50,8 @@ footer p{margin:6px 0}
 <p class="meta">{{count}} skills. Updated {{updated}}.</p>
 <label for="find" class="meta">Find a skill</label>
 <input id="find" class="find" type="search" placeholder="hooks, design, reels" autocomplete="off">
-<p class="none" id="none">No skill matches. Try another word.</p>
+<p class="none" id="none">Nothing matches. Try another word.</p>
+{{prompts}}
 {{cards}}
 <footer>
 <p>A skill is a folder of instructions that Claude reads when your task needs it. It runs nothing on its own.</p>
@@ -59,9 +63,9 @@ const find=document.getElementById('find'),cards=[...document.querySelectorAll('
 find.addEventListener('input',()=>{const q=find.value.trim().toLowerCase();let shown=0;
   for(const c of cards){const ok=!q||c.dataset.text.includes(q);c.hidden=!ok;shown+=ok}
   none.style.display=shown?'none':'block'});
-for(const b of document.querySelectorAll('.cp'))b.addEventListener('click',async()=>{
+for(const b of document.querySelectorAll('.cp')){const label=b.textContent;b.addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText(b.dataset.cp);b.textContent='Copied'}catch(e){b.textContent='Select and copy'}
-  setTimeout(()=>b.textContent='Copy',1500)});
+  setTimeout(()=>b.textContent=label,1500)})}
 </script>
 </body>
 </html>
