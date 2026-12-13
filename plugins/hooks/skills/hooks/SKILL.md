@@ -58,16 +58,16 @@ Types 2 and 3 lead most often to sends, which Instagram rewards, and sends bring
 | **Clear** | A stranger gets it in one second with the sound off |
 | **Open loop** | It raises a question the viewer must keep watching to close |
 | **Paid off** | The Reel answers that question before the end, and the hook does not give the answer away. A hook the Reel does not pay off scores 0 here and is bait |
-| **Our voice** | Fits your voice and stays off your never list |
+| **Your voice** | Fits your voice and stays off your never list |
 | **Sendable** | It makes the viewer think of one person to send it to |
 
-Keep 9 or more. A 0 on **Paid off** or **Our voice** removes the hook, whatever the total.
+Keep 9 or more. A 0 on **Paid off** or **Your voice** removes the hook, whatever the total.
 
 **Score as a stranger.** Score every hook as a person who has never seen your account. A grade letter, an app term or a product screen alone means nothing to that person, so it scores 0 on **Clear** and on **Stop**. Add a person, a known object or the plain question it answers.
 
 **No payoff before 3 s.** The answer, the result or the verdict never shows before second 3. A payoff inside the first 3 seconds scores 0 on **Open loop**.
 
-**True story hooks.** A hook that states a fact scores 0 on **Our voice** unless that fact is checked against a source you opened (the **story-reels** skill keeps a fact table for this). The paradox hook (two true facts that seem unable to both be true) is type 6, The turn.
+**True story hooks.** A hook that states a fact scores 0 on **Your voice** unless that fact is checked against a source you opened (the **story-reels** skill keeps a fact table for this). The paradox hook (two true facts that seem unable to both be true) is type 6, The turn.
 
 ## The one-second test
 

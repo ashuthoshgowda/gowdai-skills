@@ -48,19 +48,18 @@ footer p{margin:6px 0}
 <h1>Free skills <span>for Claude</span></h1>
 <p class="intro">{{intro}}</p>
 <p class="meta">{{count}} skills. Updated {{updated}}.</p>
-<label for="find" class="meta">Find a skill</label>
-<input id="find" class="find" type="search" placeholder="hooks, design, reels" autocomplete="off">
-<p class="none" id="none">Nothing matches. Try another word.</p>
+{{search}}
 {{prompts}}
 {{cards}}
 <footer>
 <p>A skill is a folder of instructions that Claude reads when your task needs it. It runs nothing on its own.</p>
 <p>Source and licences: <a href="https://github.com/{{repo}}">github.com/{{repo}}</a>. Read a skill before you add it.</p>
+<p>New ones most days: <a href="https://www.instagram.com/the.gowdai/">follow @the.gowdai on Instagram</a>.</p>
 </footer>
 </main>
 <script>
 const find=document.getElementById('find'),cards=[...document.querySelectorAll('.card')],none=document.getElementById('none');
-find.addEventListener('input',()=>{const q=find.value.trim().toLowerCase();let shown=0;
+if(find)find.addEventListener('input',()=>{const q=find.value.trim().toLowerCase();let shown=0;
   for(const c of cards){const ok=!q||c.dataset.text.includes(q);c.hidden=!ok;shown+=ok}
   none.style.display=shown?'none':'block'});
 for(const b of document.querySelectorAll('.cp')){const label=b.textContent;b.addEventListener('click',async()=>{

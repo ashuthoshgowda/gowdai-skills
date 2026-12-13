@@ -146,6 +146,14 @@ class PromptTest(unittest.TestCase):
             self.assertIn("Make it &lt;short&gt;.", page)
             self.assertNotIn("<short>", page)
 
+    def test_search_only_from_six_items(self):
+        import datetime
+        six = [{"id": f"p{i}", "title": f"P{i}", "date": "2026-12-21", "text": "x"} for i in range(5)]
+        for items, shown in (([], False), (six, True)):
+            with self.subTest(items=len(items)), tempfile.TemporaryDirectory() as d:
+                build.build(self.lib(d, items), pathlib.Path(d) / "s", today=datetime.date(2026, 12, 23))
+                self.assertEqual('id="find"' in (pathlib.Path(d) / "s/index.html").read_text(), shown)
+
     def test_no_prompts_no_section(self):
         import datetime
         with tempfile.TemporaryDirectory() as d:

@@ -190,8 +190,16 @@ def prompts_section(prompts: list[dict]) -> str:
     return '<h2 class="sec">Free prompts</h2>\n' + "\n".join(prompt_card(p) for p in prompts) + '\n<h2 class="sec">Skills</h2>'
 
 
+SEARCH_FROM = 6  # with fewer items a search box is noise (Daddy, 13 Dec 2026)
+SEARCH = """<label for="find" class="meta">Find a skill or a prompt</label>
+<input id="find" class="find" type="search" placeholder="hooks, design, reels" autocomplete="off">
+<p class="none" id="none">Nothing matches. Try another word.</p>"""
+
+
 def page(template: str, config: dict, copy: dict, found, prompts: list[dict] | None = None) -> str:
+    prompts = prompts or []
     cards = "\n".join(card(config, fm, copy.get("cards", {}).get(fm["name"], {})) for _, fm in found)
+    template = template.replace("{{search}}", SEARCH if len(found) + len(prompts) >= SEARCH_FROM else "")
     values = {"title": config["title"], "intro": copy.get("intro", ""), "hot": config["hot"],
               "count": str(len(found)), "updated": copy.get("updated", ""), "repo": config["repo"]}
     out = template.replace("{{cards}}", cards).replace("{{prompts}}", prompts_section(prompts or []))

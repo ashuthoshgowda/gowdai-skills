@@ -36,7 +36,7 @@ Your version (three layers):
   Paid off at: <time>, by <...>
 ```
 
-"Our voice" is scored n/a for a reference Reel, so its total is out of 10.
+"Your voice" is scored n/a for a reference Reel, so its total is out of 10.
 
 ## Then
 

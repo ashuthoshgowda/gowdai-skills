@@ -1,16 +1,16 @@
 {
-  "intro": "Free skills I use every day to make this account with Claude. Each one is a file that teaches Claude one job. Download it, add it to Claude, and ask. New skills most days. Follow @the.gowdai for the next one.",
+  "intro": "Free skills I use every day to make this account with Claude. Each one teaches Claude one job. Download it, add it to Claude, and ask. A new one most days: follow @the.gowdai for the next.",
   "updated": "13 December 2026",
   "cards": {
     "hooks": {
-      "what": "Writes the first second of a reel. Ten openings, each scored out of 12 as a stranger would see it.",
-      "who": "Anyone who posts reels and loses people at second 2.",
-      "example": "\"Write 10 hooks for a reel about my coffee shop's new cold brew.\""
+      "what": "Writes the first second of a Reel. Ten openings, each scored out of 12 as a stranger would see it.",
+      "who": "Anyone who posts Reels and loses people at second 2.",
+      "example": "\"Write 10 hooks for a Reel about my new cold coffee, and score them.\""
     },
     "unslop": {
-      "what": "Takes the \"made by AI\" look out of a slide, a cover or a poster. It finds the tells, then fixes them in 7 passes.",
+      "what": "Takes the made-by-AI look out of a carousel, a still or a cover. It finds the tells, then fixes them in seven passes.",
       "who": "Anyone whose designs look like every other AI post.",
-      "example": "\"Unslop this carousel cover.\" Then attach the image."
+      "example": "\"Unslop this carousel cover\", with the image attached."
     }
   }
 }
