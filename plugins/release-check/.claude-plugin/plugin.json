@@ -1,0 +1,6 @@
+{
+  "name": "release-check",
+  "description": "Check a change is really live and working after a merge or deploy: a pass or fail with proof and the time of the check.",
+  "version": "1.0.0",
+  "license": "MIT"
+}

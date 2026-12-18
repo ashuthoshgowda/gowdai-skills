@@ -1,0 +1,6 @@
+{
+  "name": "stranger-walk",
+  "description": "Walk your website or app as a first-time visitor on a phone, score each step out of 10, and report where people get stuck, with proof for every finding.",
+  "version": "1.0.0",
+  "license": "MIT"
+}
