@@ -1,0 +1,24 @@
+{
+  "fields": {
+    "objective": {"ask": "What should this do for you?", "done_when": "your main action (orders, sign-ups, event guests, followers, first tries) or a named goal, with a number or a date"},
+    "audience": {"ask": "Who is it for?", "done_when": "a specific person type and where they are, not 'everyone'"},
+    "hook": {"ask": "What is on screen in the first second?", "done_when": "a concrete image or line"},
+    "sendable_moment": {"ask": "What is the one moment someone sends to a friend?", "done_when": "one concrete moment"},
+    "tone_and_reference": {"ask": "Which Reel or page feels like this, and in two words how should it feel?", "done_when": "a reference (link or name) and two tone words, or 'no reference' and one thing to avoid"},
+    "format": {"ask": "Reel, still or carousel, and how long?", "done_when": "a format, vertical or landscape, and a length in seconds or slides"},
+    "audio_plan": {"ask": "Who speaks, what music mood, which two or three sounds?", "done_when": "voice-over yes or no with the exact line or who speaks, a music mood and source (lyrics transcribed and checked), and zero to three sound cues"},
+    "product_use": {"ask": "Which real product shot is in it?", "done_when": "a named real product view or real output; never an invented one"},
+    "constraints": {"ask": "What is the budget ceiling and the deadline?", "done_when": "an amount of money or credits, or 'free ways only', and a date"},
+    "decider_and_next_step": {"ask": "Who says yes, and what happens next?", "done_when": "the one person whose yes counts (a role), an action and a date"}
+  },
+  "locks_for_copy_jobs": {
+    "copy_type": {"ask": "Shot for shot, or your own take?", "done_when": "one of the two, said by the person"},
+    "look": {"ask": "Phone look or cinematic?", "done_when": "one of the two, or the reference's look named"},
+    "sound": {"ask": "Whose voice, which music?", "done_when": "every spoken line written, the voice source chosen, any reused audio transcribed in full and checked"},
+    "face": {"ask": "Which face?", "done_when": "a still the decider said yes to, or 'no faces'"},
+    "outfit": {"ask": "What do they wear?", "done_when": "a wardrobe reference passed with the face in every still"},
+    "reference_frames": {"ask": "Do the stills match the reference frames?", "done_when": "one matched still per shot, approved side by side"}
+  },
+  "extras": ["parking_lot", "open_questions", "job_type", "assumed_fields"],
+  "converged_when": "all ten fields done (or marked assumed) AND the decider said 'Brief is right'; a job that makes video also needs every lock done"
+}

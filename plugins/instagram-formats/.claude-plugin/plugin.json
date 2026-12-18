@@ -1,0 +1,6 @@
+{
+  "name": "instagram-formats",
+  "description": "Sizes, safe zones and structures for Instagram posts, carousels, Reels, covers and Stories, with a renderer that turns your HTML templates into PNGs.",
+  "version": "1.0.0",
+  "license": "MIT"
+}
