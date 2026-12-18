@@ -16,11 +16,22 @@ import build  # noqa: E402
 SKILL = "---\nname: {name}\ndescription: {desc}\n{extra}---\n\n# Body\n"
 
 
-def make_lib(root: pathlib.Path, skills: dict[str, str], extra: str = "") -> None:
+def entry(sid: str, cat: str = "reels") -> dict:
+    return {"id": sid, "name": sid.title(), "cat": cat, "what": f"{sid} <b>does</b> it.", "who": "Anyone.", "try": f"Use {sid}."}
+
+
+def catalog(names, extra_skills=(), projects=()) -> dict:
+    return {"intro": "Hi.", "updated": "18 December 2026",
+            "categories": [{"id": "reels", "name": "Reels and video"}, {"id": "fun", "name": "Just for fun"}],
+            "skills": [entry(n) for n in names] + list(extra_skills), "projects": list(projects)}
+
+
+def make_lib(root: pathlib.Path, skills: dict[str, str], extra: str = "", cat: dict | None = None) -> None:
     (root / "site").mkdir(parents=True)
     (root / "site/config.json").write_text(json.dumps(
-        {"title": "T", "repo": "me/lib", "marketplace": "lib", "owner": "me", "hot": "#FF5A3C"}))
+        {"title": "T", "repo": "me/lib", "marketplace": "lib", "owner": "me", "hot": "#536878"}))
     (root / "site/page.html").write_text((LIB / "site/page.html").read_text(encoding="utf-8"))
+    (root / "site/catalog.json").write_text(json.dumps(cat or catalog(skills)))
     for name, desc in skills.items():
         folder = root / "plugins" / name / "skills" / name
         (folder / "references").mkdir(parents=True)
@@ -88,7 +99,8 @@ class BuildTest(unittest.TestCase):
             self.assertIn("/plugin install alpha@lib", page)
             self.assertIn("/plugin marketplace add me/lib", page)
             self.assertIn('href="dl/beta.zip"', page)
-            self.assertNotIn("<b>bold</b>", page, "skill text is escaped")
+            self.assertNotIn("<b>does</b>", page, "catalog words are escaped")
+            self.assertIn("2 skills in 1 group, 2 ready to download. Updated 18 December 2026.", page)
             self.assertEqual(re.findall(r"\{\{\w+\}\}", page), [])
             mp = json.loads((root / ".claude-plugin/marketplace.json").read_text())
             self.assertEqual(mp["name"], "lib")
@@ -146,20 +158,22 @@ class PromptTest(unittest.TestCase):
             self.assertIn("Make it &lt;short&gt;.", page)
             self.assertNotIn("<short>", page)
 
-    def test_search_only_from_six_items(self):
+    def test_prompts_get_a_chip_and_a_section(self):
         import datetime
-        six = [{"id": f"p{i}", "title": f"P{i}", "date": "2026-12-21", "text": "x"} for i in range(5)]
-        for items, shown in (([], False), (six, True)):
-            with self.subTest(items=len(items)), tempfile.TemporaryDirectory() as d:
-                build.build(self.lib(d, items), pathlib.Path(d) / "s", today=datetime.date(2026, 12, 23))
-                self.assertEqual('id="find"' in (pathlib.Path(d) / "s/index.html").read_text(), shown)
+        with tempfile.TemporaryDirectory() as d:
+            build.build(self.lib(d, self.ITEMS), pathlib.Path(d) / "s", today=datetime.date(2026, 12, 23))
+            page = (pathlib.Path(d) / "s/index.html").read_text()
+            self.assertIn('data-f="prompts"', page)
+            self.assertIn('data-kind="prompt" data-cat="prompts"', page)
 
     def test_no_prompts_no_section(self):
         import datetime
         with tempfile.TemporaryDirectory() as d:
             root = self.lib(d, [])
             build.build(root, pathlib.Path(d) / "s", today=datetime.date(2026, 12, 23))
-            self.assertNotIn("Free prompts", (pathlib.Path(d) / "s/index.html").read_text())
+            page = (pathlib.Path(d) / "s/index.html").read_text()
+            self.assertNotIn("Free prompts", page)
+            self.assertNotIn('data-f="prompts"', page)
 
     def test_bad_entries_refused(self):
         import datetime
@@ -170,6 +184,55 @@ class PromptTest(unittest.TestCase):
             with self.subTest(msg=msg), tempfile.TemporaryDirectory() as d:
                 with self.assertRaisesRegex(build.BuildError, msg):
                     build.build(self.lib(d, bad), pathlib.Path(d) / "s", today=day)
+
+
+class CatalogTest(unittest.TestCase):
+    def build_with(self, cat, skills=("alpha",)):
+        d = tempfile.mkdtemp()
+        root = pathlib.Path(d) / "lib"
+        make_lib(root, {n: "A." for n in skills}, cat=cat)
+        build.build(root, pathlib.Path(d) / "s")
+        return (pathlib.Path(d) / "s/index.html").read_text()
+
+    def test_groups_chips_and_search(self):
+        page = self.build_with(catalog(["alpha"], extra_skills=[entry("beta", "fun")]))
+        self.assertIn('id="find"', page)
+        for f in ("all", "reels", "fun"):
+            self.assertIn(f'data-f="{f}"', page)
+        self.assertIn('data-sec="reels"', page)
+        self.assertIn('data-kind="skill" data-cat="fun"', page)
+
+    def test_catalog_skill_without_folder_is_coming_soon(self):
+        page = self.build_with(catalog(["alpha"], extra_skills=[entry("beta", "fun")]))
+        beta = page[page.index('id="beta"'):]
+        self.assertIn("Coming soon", beta[:beta.index("</article>")])
+        self.assertNotIn('dl/beta.zip', page)
+        self.assertIn("2 skills in 2 groups, 1 ready to download.", page)
+
+    def test_empty_group_has_no_chip(self):
+        page = self.build_with(catalog(["alpha"]))
+        self.assertNotIn('data-f="fun"', page)
+
+    def test_projects(self):
+        projects = [{"name": "Thing", "state": "building", "what": "It <i>builds</i>."}]
+        page = self.build_with(catalog(["alpha"], projects=projects))
+        self.assertIn('data-f="projects"', page)
+        self.assertIn('dot hollow', page)
+        self.assertIn("It &lt;i&gt;builds&lt;/i&gt;.", page)
+
+    def test_refusals(self):
+        bad_cat = catalog(["alpha"])
+        bad_cat["skills"][0]["cat"] = "nope"
+        no_try = catalog(["alpha"])
+        no_try["skills"][0]["try"] = ""
+        for cat, msg in ((catalog([]), "no catalog entry for: alpha"),
+                         (bad_cat, "not in categories"),
+                         (no_try, "needs try"),
+                         (catalog(["alpha"], projects=[{"name": "P", "state": "live", "what": "x", "confirm": True}]),
+                          "owner's yes"),
+                         (catalog(["alpha"], projects=[{"name": "P", "state": "soon", "what": "x"}]), "live or building")):
+            with self.subTest(msg=msg), self.assertRaisesRegex(build.BuildError, msg):
+                self.build_with(cat)
 
 
 class LibraryTest(unittest.TestCase):

@@ -2,66 +2,84 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{{title}}</title>
 <meta name="description" content="{{intro}}">
 <style>
-/* Field Notes look: white paper, ink, one hot colour, thick rules, condensed black headlines. System fonts only. */
-:root{--hot:{{hot}};--ink:#0E0E0E;--paper:#FFFFFF;--muted:#555}
+/* Workshop look, Chrome colours: white paper, calm black type, one slate accent. System fonts only. */
+:root{--paper:#FFFFFF;--ink:#0A0A0A;--quiet:#6B7075;--line:rgba(10,10,10,.10);--panel:#E5E4E2;--hot:{{hot}};color-scheme:light}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--paper);color:var(--ink);font:400 17px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
-main{max-width:620px;margin:0 auto;padding:20px 18px 48px}
-.mast{display:flex;justify-content:space-between;font-weight:700;font-size:14px;border-bottom:6px solid var(--hot);padding-bottom:8px}
-h1{font-weight:900;font-stretch:condensed;letter-spacing:-.03em;line-height:.9;font-size:clamp(48px,14vw,88px);margin:18px 0 14px}
-h1 span{background:var(--hot);padding:0 .06em}
-.intro{font-size:18px;font-weight:700;max-width:30em}
-.meta{color:var(--muted);font-size:14px;margin-top:8px}
-.find{display:block;width:100%;margin:22px 0 6px;padding:12px 14px;font:inherit;border:3px solid var(--ink);border-radius:0;background:var(--paper)}
-.find:focus{outline:3px solid var(--hot);outline-offset:2px}
-.none{display:none;margin:16px 0;font-weight:700}
-.card{border-top:6px solid var(--ink);padding:16px 0 20px;margin-top:18px}
-.card h2{font-weight:900;font-stretch:condensed;letter-spacing:-.02em;font-size:40px;line-height:1}
-.card .what{font-size:19px;font-weight:700;margin:8px 0}
-.card p b{margin-right:4px}
-.dl{display:inline-block;margin:12px 0 8px;padding:12px 18px;background:var(--hot);color:var(--ink);font-weight:800;text-decoration:none;border:3px solid var(--ink);box-shadow:5px 6px 0 var(--ink)}
-.dl:active{transform:translate(3px,3px);box-shadow:2px 3px 0 var(--ink)}
-details{border:3px solid var(--ink);margin-top:10px}
-summary{cursor:pointer;padding:12px 14px;font-weight:800;list-style:none}
+html,body{background:var(--paper)}
+body{color:var(--ink);font:400 17px/1.5 -apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+main{max-width:680px;margin:0 auto;padding-block:40px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.kicker{color:var(--quiet);font-size:15px}
+h1{font-weight:400;letter-spacing:-.025em;line-height:1.04;font-size:clamp(40px,10vw,64px);margin:18px 0 16px}
+h1 em{font-family:"Iowan Old Style","Palatino",Georgia,serif;font-style:italic;color:var(--hot);letter-spacing:0}
+.intro{font-size:19px;max-width:32em}
+.meta{color:var(--quiet);font-size:15px;margin-top:10px}
+.find{display:block;width:100%;margin:32px 0 14px;padding:14px 16px;font:inherit;color:var(--ink);border:1px solid rgba(10,10,10,.18);border-radius:14px;background:var(--paper);-webkit-appearance:none}
+.find:focus{outline:none;border-color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.chip{font:inherit;font-size:15px;padding:7px 14px;border-radius:999px;border:1px solid rgba(10,10,10,.18);background:var(--paper);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.sec{color:var(--quiet);font-size:15px;font-weight:400;margin:44px 0 0}
+.row{border-top:1px solid var(--line);padding:22px 0 24px}
+.sec+.row{border-top:none}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.row h3{font-weight:400;font-size:26px;letter-spacing:-.02em;line-height:1.15}
+.tag{color:var(--quiet);font-size:14px;white-space:nowrap}
+.what{margin:6px 0 4px}
+.who{color:var(--quiet);font-size:15px}
+.try{background:var(--panel);border-radius:14px;padding:12px 14px;margin:14px 0 0;font-size:15px}
+.try b{font-weight:500}
+.act{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.dl{display:inline-block;padding:10px 18px;border-radius:999px;background:var(--ink);color:var(--paper);text-decoration:none;font-size:15px}
+.soon{color:var(--quiet);font-size:15px}
+details{font-size:15px;flex-basis:100%}
+summary{cursor:pointer;color:var(--ink);list-style:none;text-decoration:underline;text-decoration-color:rgba(10,10,10,.25);text-underline-offset:4px}
 summary::-webkit-details-marker{display:none}
-summary::after{content:"+";float:right}
-details[open] summary::after{content:"\2212"}
-details ol{padding:0 14px 14px 34px}
-details li{margin:6px 0}
-code{font:14px/1.4 Menlo,monospace;background:#F1F1F1;padding:2px 4px;word-break:break-all}
-.cp{font:700 13px "Helvetica Neue",sans-serif;border:2px solid var(--ink);background:var(--paper);padding:2px 8px;margin-left:4px;cursor:pointer}
-.sec{font-size:14px;font-weight:700;text-transform:none;margin-top:28px;color:var(--muted)}
-.prompt pre{white-space:pre-wrap;font:14px/1.5 Menlo,monospace;background:#F1F1F1;border-left:6px solid var(--hot);padding:12px 14px;margin:10px 0}
-.cp.big{font-size:15px;padding:10px 16px;border-width:3px;margin:4px 0 0;background:var(--hot)}
+details ol{margin:10px 0 0 20px}
+details li{margin:4px 0}
 a{color:var(--ink)}
-footer{border-top:6px solid var(--hot);margin-top:36px;padding-top:12px;font-size:14px;color:var(--muted)}
-footer p{margin:6px 0}
+code{font:13px/1.4 Menlo,monospace;background:var(--panel);padding:2px 6px;border-radius:6px;word-break:break-all}
+.cp{font:inherit;font-size:13px;padding:2px 10px;margin-left:4px;border-radius:999px;border:1px solid rgba(10,10,10,.18);background:var(--paper);color:var(--ink);cursor:pointer}
+.cp.big{font-size:15px;padding:10px 18px;margin:0;background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.prompt pre{white-space:pre-wrap;font:14px/1.5 Menlo,monospace;background:var(--panel);border-radius:14px;padding:12px 14px;margin:14px 0 0}
+.proj{display:grid;grid-template-columns:28px 1fr;gap:4px 12px;border-top:1px solid var(--line);padding:18px 0}
+.sec+.proj{border-top:none}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--ink);margin-top:7px}
+.dot.hollow{background:none;border:2px solid var(--ink)}
+.proj h3{font-weight:400;font-size:22px;letter-spacing:-.015em}
+.proj p{grid-column:2;font-size:16px}
+.proj .st{grid-column:2;color:var(--quiet);font-size:14px}
+.none{display:none;color:var(--quiet);margin:24px 0}
+[hidden]{display:none!important}
+.fine{color:var(--quiet);font-size:14px;margin-top:40px}
+footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:16px;padding-top:14px;color:var(--quiet);font-size:14px}
+footer a{color:var(--quiet)}
 </style>
 </head>
 <body>
 <main>
-<div class="mast"><span>Field notes</span><span>the.gowdai</span></div>
-<h1>Free skills <span>for Claude</span></h1>
+<p class="kicker">Field notes · Skills</p>
+<h1>The skills I use <em>every day</em></h1>
 <p class="intro">{{intro}}</p>
-<p class="meta">{{count}} skills. Updated {{updated}}.</p>
-{{search}}
-{{prompts}}
-{{cards}}
-<footer>
-<p>A skill is a folder of instructions that Claude reads when your task needs it. It runs nothing on its own.</p>
-<p>Source and licences: <a href="https://github.com/{{repo}}">github.com/{{repo}}</a>. Read a skill before you add it.</p>
-<p>New ones most days: <a href="https://www.instagram.com/the.gowdai/">follow @the.gowdai on Instagram</a>.</p>
-</footer>
+<p class="meta">{{meta}}</p>
+<input id="find" class="find" type="search" placeholder="Search skills and projects" aria-label="Search skills and projects" autocomplete="off">
+<div class="chips">{{chips}}</div>
+<p id="none" class="none">Nothing found. Try "reel", "design" or "check".</p>
+{{sections}}
+<p class="fine">A skill is a folder of instructions that Claude reads when your task needs it. It runs nothing on its own. Read a skill before you add it. Source and licences: <a href="https://github.com/{{repo}}">github.com/{{repo}}</a>.</p>
+<footer><a href="https://www.instagram.com/the.gowdai/">Follow @the.gowdai for the next one</a><span>Field notes</span></footer>
 </main>
 <script>
-const find=document.getElementById('find'),cards=[...document.querySelectorAll('.card')],none=document.getElementById('none');
-if(find)find.addEventListener('input',()=>{const q=find.value.trim().toLowerCase();let shown=0;
-  for(const c of cards){const ok=!q||c.dataset.text.includes(q);c.hidden=!ok;shown+=ok}
-  none.style.display=shown?'none':'block'});
+const q=document.getElementById('find'),chips=[...document.querySelectorAll('.chip')],items=[...document.querySelectorAll('[data-kind]')],secs=[...document.querySelectorAll('[data-sec]')],none=document.getElementById('none');let f='all';
+function run(){const t=q.value.trim().toLowerCase();let n=0;
+  for(const i of items){const ok=(f==='all'||i.dataset.cat===f)&&(!t||i.dataset.text.includes(t));i.hidden=!ok;n+=ok}
+  for(const s of secs)s.hidden=![...s.querySelectorAll('[data-kind]')].some(i=>!i.hidden);
+  none.style.display=n?'none':'block'}
+q.addEventListener('input',run);
+for(const c of chips)c.addEventListener('click',()=>{f=c.dataset.f;for(const d of chips)d.setAttribute('aria-pressed',d===c);run()});
 for(const b of document.querySelectorAll('.cp')){const label=b.textContent;b.addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText(b.dataset.cp);b.textContent='Copied'}catch(e){b.textContent='Select and copy'}
   setTimeout(()=>b.textContent=label,1500)})}

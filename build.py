@@ -5,7 +5,7 @@ Repo layout (one source per skill):
     plugins/<name>/.claude-plugin/plugin.json
     plugins/<name>/skills/<name>/SKILL.md   (+ references/, scripts/)
     site/config.json   repo, marketplace name, owner, title, colour
-    site/copy.json     page words: intro, and per skill what / who / example (optional)
+    site/catalog.json  page words: intro, groups, per skill what / who / try, projects (see load_catalog)
     site/prompts.json  free prompts, each with its date; one shows from its date (India time) on
     site/page.html     the page template
 
@@ -121,27 +121,79 @@ def first_sentence(text: str) -> str:
     return (m.group(1) if m else text)[:200]
 
 
-def card(config: dict, fm: dict[str, str], words: dict[str, str]) -> str:
+def load_catalog(root: pathlib.Path, found) -> dict:
+    """site/catalog.json: the page words, the groups and the projects. Refuses what would show wrong or leak.
+
+    {"intro": "...", "updated": "18 December 2026",
+     "categories": [{"id": "reels", "name": "Reels and video"}],
+     "skills": [{"id": "hooks", "name": "Hooks", "cat": "reels", "what": "...", "who": "...", "try": "..."}],
+     "projects": [{"name": "...", "state": "live" | "building", "what": "..."}]}
+
+    A skill in the catalog without a plugin folder shows as "Coming soon". A plugin without a catalog entry is
+    refused, so no skill ships without its words and group. A project marked "confirm": true is refused: it waits
+    for the owner's yes and must not reach the public repo.
+    """
+    f = root / "site/catalog.json"
+    if not f.is_file():
+        raise BuildError("site/catalog.json is missing")
+    cat = json.loads(f.read_text(encoding="utf-8"))
+    groups = {c["id"] for c in cat.get("categories", [])}
+    seen = set()
+    for s in cat.get("skills", []):
+        sid = s.get("id", "")
+        if not NAME.fullmatch(sid) or sid in seen:
+            raise BuildError(f"catalog skill id {sid!r} must be unique, lowercase letters, numbers and hyphens")
+        seen.add(sid)
+        if s.get("cat") not in groups:
+            raise BuildError(f"catalog skill {sid}: group {s.get('cat')!r} is not in categories")
+        missing = [k for k in ("name", "what", "who", "try") if not s.get(k, "").strip()]
+        if missing:
+            raise BuildError(f"catalog skill {sid}: needs {', '.join(missing)}")
+    unlisted = sorted({fm["name"] for _, fm in found} - seen)
+    if unlisted:
+        raise BuildError(f"no catalog entry for: {', '.join(unlisted)} (add it to site/catalog.json)")
+    for p in cat.get("projects", []):
+        if p.get("confirm"):
+            raise BuildError(f"project {p.get('name')!r} waits for the owner's yes (confirm: true); keep it out of the catalog")
+        if p.get("state") not in ("live", "building") or not p.get("name") or not p.get("what"):
+            raise BuildError(f"project {p.get('name')!r}: needs a name, a what, and state live or building")
+    return cat
+
+
+def card(config: dict, s: dict, group: str, ready: bool) -> str:
     e = html.escape
-    name = fm["name"]
-    what = words.get("what") or first_sentence(fm["description"])
-    rows = "".join(f'<p class="{k}"><b>{label}</b> {e(words[k])}</p>'
-                   for k, label in (("who", "For:"), ("example", "Try:")) if words.get(k))
-    add = f"/plugin marketplace add {config['repo']}"
-    inst = f"/plugin install {name}@{config['marketplace']}"
-    return f"""<article class="card" data-name="{e(name)}" data-text="{e((name + ' ' + what + ' ' + fm['description']).lower())}">
-<h2>{e(name)}</h2>
-<p class="what">{e(what)}</p>{rows}
-<a class="dl" href="dl/{e(name)}.zip" download>Download {e(name)}.zip</a>
-<details><summary>Use it in claude.ai</summary><ol>
+    sid = s["id"]
+    text = " ".join([sid, s["name"], s["what"], s["who"], s["try"], group]).lower()
+    who = s["who"][0].lower() + s["who"][1:]
+    if ready:
+        add = f"/plugin marketplace add {config['repo']}"
+        inst = f"/plugin install {sid}@{config['marketplace']}"
+        act = f"""<a class="dl" href="dl/{e(sid)}.zip" download>Download</a>
+<details><summary>Add it to claude.ai</summary><ol>
 <li>Download the zip. Do not unzip it.</li>
 <li>Turn on code execution: <a href="https://claude.ai/settings/capabilities">Settings, Capabilities</a>.</li>
 <li>Open <a href="https://claude.ai/customize/skills/yours">your skills</a>. Tap <b>Add</b>, then <b>Upload skill</b>, and pick the zip.</li>
 </ol></details>
-<details><summary>Use it in Claude Code</summary><ol>
+<details><summary>Add it to Claude Code</summary><ol>
 <li>Add the library once: <code>{e(add)}</code> <button class="cp" data-cp="{e(add)}">Copy</button></li>
 <li>Install the skill: <code>{e(inst)}</code> <button class="cp" data-cp="{e(inst)}">Copy</button></li>
-</ol></details>
+</ol></details>"""
+    else:
+        act = '<span class="soon">Coming soon</span>'
+    return f"""<article class="row" id="{e(sid)}" data-kind="skill" data-cat="{e(s['cat'])}" data-text="{e(text)}">
+<div class="top"><h3>{e(s['name'])}</h3><span class="tag">{e(group)}</span></div>
+<p class="what">{e(s['what'])}</p><p class="who">For {e(who)}</p>
+<p class="try"><b>Try:</b> \u201c{e(s['try'])}\u201d <button class="cp" data-cp="{e(s['try'])}">Copy</button></p>
+<div class="act">{act}</div>
+</article>"""
+
+
+def project(p: dict) -> str:
+    e = html.escape
+    live = p["state"] == "live"
+    return f"""<article class="proj" data-kind="project" data-cat="projects" data-text="{e((p['name'] + ' ' + p['what']).lower())}">
+<span class="dot{'' if live else ' hollow'}"></span><h3>{e(p['name'])}</h3><p>{e(p['what'])}</p>
+<span class="st">{'Live' if live else 'Building'}</span>
 </article>"""
 
 
@@ -176,33 +228,47 @@ def full_date(d: datetime.date) -> str:
 def prompt_card(p: dict) -> str:
     e = html.escape
     text = p["text"].strip()
-    return f"""<article class="card prompt" id="{e(p['id'])}" data-text="{e((p['title'] + ' ' + text).lower())}">
-<p class="meta">{e(full_date(p['day']))}</p>
-<h2>{e(p['title'])}</h2>
+    return f"""<article class="row prompt" id="{e(p['id'])}" data-kind="prompt" data-cat="prompts" data-text="{e((p['title'] + ' ' + text).lower())}">
+<div class="top"><h3>{e(p['title'])}</h3><span class="tag">{e(full_date(p['day']))}</span></div>
 <pre>{e(text)}</pre>
-<button class="cp big" data-cp="{e(text)}">Copy prompt</button>
+<div class="act"><button class="cp big" data-cp="{e(text)}">Copy prompt</button></div>
 </article>"""
 
 
-def prompts_section(prompts: list[dict]) -> str:
-    if not prompts:
-        return ""
-    return '<h2 class="sec">Free prompts</h2>\n' + "\n".join(prompt_card(p) for p in prompts) + '\n<h2 class="sec">Skills</h2>'
+def chip(f: str, name: str, on: bool = False) -> str:
+    return f'<button class="chip" aria-pressed="{"true" if on else "false"}" data-f="{html.escape(f)}">{html.escape(name)}</button>'
 
 
-SEARCH_FROM = 6  # with fewer items a search box is noise (Daddy, 13 Dec 2026)
-SEARCH = """<label for="find" class="meta">Find a skill or a prompt</label>
-<input id="find" class="find" type="search" placeholder="hooks, design, reels" autocomplete="off">
-<p class="none" id="none">Nothing matches. Try another word.</p>"""
+def section(sec: str, title: str, rows: list[str]) -> str:
+    return f'<section data-sec="{html.escape(sec)}"><h2 class="sec">{html.escape(title)}</h2>\n' + "\n".join(rows) + "\n</section>"
 
 
-def page(template: str, config: dict, copy: dict, found, prompts: list[dict] | None = None) -> str:
+def page(template: str, config: dict, cat: dict, found, prompts: list[dict] | None = None) -> str:
     prompts = prompts or []
-    cards = "\n".join(card(config, fm, copy.get("cards", {}).get(fm["name"], {})) for _, fm in found)
-    template = template.replace("{{search}}", SEARCH if len(found) + len(prompts) >= SEARCH_FROM else "")
-    values = {"title": config["title"], "intro": copy.get("intro", ""), "hot": config["hot"],
-              "count": str(len(found)), "updated": copy.get("updated", ""), "repo": config["repo"]}
-    out = template.replace("{{cards}}", cards).replace("{{prompts}}", prompts_section(prompts or []))
+    ready = {fm["name"] for _, fm in found}
+    groups = cat.get("categories", [])
+    names = {c["id"]: c["name"] for c in groups}
+    chips, sections = [chip("all", "All", True)], []
+    if prompts:
+        chips.append(chip("prompts", "Prompts"))
+        sections.append(section("prompts", "Free prompts", [prompt_card(p) for p in prompts]))
+    for c in groups:
+        rows = [card(config, s, c["name"], s["id"] in ready) for s in cat.get("skills", []) if s["cat"] == c["id"]]
+        if rows:
+            chips.append(chip(c["id"], c["name"]))
+            sections.append(section(c["id"], c["name"], rows))
+    projects = cat.get("projects", [])
+    if projects:
+        chips.append(chip("projects", "Projects"))
+        sections.append(section("projects", "Things I built with AI", [project(p) for p in projects]))
+    total = len(cat.get("skills", []))
+    used = len({s["cat"] for s in cat.get("skills", [])} & set(names))
+    meta = f"{total} skills in {used} group{'' if used == 1 else 's'}, {len(ready)} ready to download."
+    if cat.get("updated"):
+        meta += f" Updated {cat['updated']}."
+    values = {"title": config["title"], "intro": cat.get("intro", ""), "hot": config["hot"], "meta": meta,
+              "repo": config["repo"]}
+    out = template.replace("{{chips}}", "".join(chips)).replace("{{sections}}", "\n".join(sections))
     for k, v in values.items():
         out = out.replace("{{" + k + "}}", html.escape(v))
     left = re.findall(r"\{\{\w+\}\}", out)
@@ -213,13 +279,12 @@ def page(template: str, config: dict, copy: dict, found, prompts: list[dict] | N
 
 def build(root: pathlib.Path, out: pathlib.Path, today: datetime.date | None = None) -> list[str]:
     config = json.loads((root / "site/config.json").read_text(encoding="utf-8"))
-    copy_file = root / "site/copy.json"
-    copy = json.loads(copy_file.read_text(encoding="utf-8")) if copy_file.is_file() else {}
     found = skills(root)
+    cat = load_catalog(root, found)
     prompts = load_prompts(root, today or datetime.datetime.now(IST).date())
     for folder, fm in found:
         zip_skill(folder, out / "dl" / f"{fm['name']}.zip")
-    (out / "index.html").write_text(page((root / "site/page.html").read_text(encoding="utf-8"), config, copy, found,
+    (out / "index.html").write_text(page((root / "site/page.html").read_text(encoding="utf-8"), config, cat, found,
                                          prompts), encoding="utf-8")
     mp = root / ".claude-plugin" / "marketplace.json"
     mp.parent.mkdir(exist_ok=True)

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wardrobe roast reel</title>
+<style>
+  :root { --paper: #ffffff; --ink: #111111; --accent: #e4002b; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #000; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; font-family: "Helvetica Neue", "Arial Narrow", Arial, sans-serif; }
+  #wrap { position: relative; }
+  #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; background: var(--paper); color: var(--ink); transform-origin: 0 0; overflow: hidden; }
+  /* Instagram covers the top 250 px, the right edge and the bottom of a Reel. Keep all text in x 60 to 940, y 250 to 1100. */
+  .scene { position: absolute; left: 60px; top: 250px; width: 880px; height: 850px; display: flex; flex-direction: column; justify-content: center; gap: 36px; opacity: 0; }
+  .scene.on { opacity: 1; }
+  .label { font-size: 50px; font-weight: 700; color: var(--ink); }
+  .big { font-weight: 900; font-stretch: condensed; line-height: 0.95; letter-spacing: -1px; }
+  .mid { font-size: 84px; font-weight: 800; line-height: 1.1; }
+  .small { font-size: 44px; font-weight: 500; }
+  .accent { color: var(--accent); }
+  .on .slam { animation: slam 0.35s ease-out both; }
+  .on .d1 { animation-delay: 0.5s; } .on .d2 { animation-delay: 1.0s; } .on .d3 { animation-delay: 1.5s; }
+  @keyframes slam { from { transform: scale(1.18); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .marker path, .marker line { fill: none; stroke: var(--accent); stroke-width: 14; stroke-linecap: round; }
+  .on .draw { stroke-dasharray: 1200; stroke-dashoffset: 1200; animation: draw 0.6s ease-out forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .still .slam, .still .draw { animation: none !important; opacity: 1; transform: none; stroke-dashoffset: 0; }
+  .tally { display: flex; flex-wrap: wrap; gap: 28px; }
+  .tally svg line { stroke: var(--ink); stroke-width: 12; stroke-linecap: round; }
+  .tally svg line.cross { stroke: var(--accent); }
+  .tick { display: flex; gap: 28px; align-items: center; }
+  .tick svg { flex: none; }
+  #play { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); font: 700 20px Arial, sans-serif; padding: 14px 28px; border: 2px solid #fff; background: #000; color: #fff; border-radius: 999px; cursor: pointer; z-index: 5; }
+  .playing #play { display: none; }
+  .playing { cursor: none; }
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage"></div></div>
+<button id="play" type="button">Tap to play. Start your screen recording first.</button>
+<script>
+// ===== Fill only this block. Use the real numbers from the list. =====
+const DATA = {
+  hook: "What I think I wear vs what my receipts say",
+  guess: "",            // the person's own guess, e.g. "5 t-shirts". Leave "" to skip the guess scene.
+  total: 0,             // items found
+  range: "",            // e.g. "Jan 2025 to Nov 2026"
+  repeatItem: "",       // the item bought most, e.g. "black t-shirt"
+  repeatCount: 0,       // how many times
+  roasts: ["", ""],     // the 2 best roast lines, under 12 words each
+  style: ["", "", ""],  // style in 3 words
+  outfit: ["", "", ""], // 3 items they own
+  rule: "",             // the rule for 30 days
+  accent: "#e4002b",    // their top colour if it is not black, white, grey or navy; else keep this red
+  endTop: "Roast your own wardrobe",
+  endBottom: ""         // e.g. "@yourhandle" or "Prompt in the caption"
+};
+// ===== End of the block. =====
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))
+  .replace(/(\S*-\S*)/g, '<span style="white-space:nowrap">$1</span>'); // never break "t-shirt" at the hyphen
+document.documentElement.style.setProperty("--accent", DATA.accent || "#e4002b");
+
+function tally(n) {
+  n = Math.max(0, Math.min(20, n | 0));
+  let out = "", i = 0;
+  while (i < n) {
+    const k = Math.min(5, n - i), w = 4 * 34 + 20;
+    let lines = "";
+    for (let j = 0; j < Math.min(k, 4); j++) lines += `<line class="draw" style="animation-delay:${(i + j) * 0.15}s" x1="${10 + j * 34}" y1="10" x2="${10 + j * 34}" y2="130"/>`;
+    if (k === 5) lines += `<line class="draw cross" style="animation-delay:${(i + 4) * 0.15}s" x1="0" y1="110" x2="${w}" y2="30"/>`;
+    out += `<svg width="${w}" height="140" viewBox="0 0 ${w} 140">${lines}</svg>`;
+    i += k;
+  }
+  return `<div class="tally">${out}</div>`;
+}
+const tick = `<svg class="marker" width="70" height="70" viewBox="0 0 70 70"><path class="draw" d="M8 38 L28 58 L62 12"/></svg>`;
+const underline = `<svg class="marker" width="760" height="40" viewBox="0 0 760 40"><path class="draw" d="M10 28 C 200 8, 520 8, 750 22"/></svg>`;
+
+const S = [];
+// Each big line starts at its largest size and shrinks until it fits its box (data-fit = width x height).
+S.push({ t: 0, len: 3, html: `<div class="big" data-fit="880x820" style="font-size:250px">${esc(DATA.hook)}</div>` });
+if (DATA.guess) S.push({ len: 3.5, html: `<div class="label">My guess</div><div class="big slam" data-fit="880x700" style="font-size:260px">${esc(DATA.guess)}</div>` });
+S.push({ len: 4, html: `<div class="label">My receipts</div><div class="big slam accent" style="font-size:420px;line-height:0.85"><span id="count">0</span></div><div class="mid">items</div><div class="small">${esc(DATA.range)}</div>`, onStart: countUp });
+S.push({ len: 5, html: `<div class="label">The one I keep buying</div><div class="big slam" data-fit="880x260" style="font-size:200px">${esc(DATA.repeatItem)}</div><div class="big accent slam d1" style="font-size:220px">x${DATA.repeatCount | 0}</div>${tally(DATA.repeatCount)}` });
+DATA.roasts.filter(Boolean).forEach(r => S.push({ len: 3.5, html: `<div class="big slam" data-fit="880x820" style="font-size:240px">${esc(r)}</div>` }));
+S.push({ len: 3, html: `<div class="label">My style, in 3 words</div>` + DATA.style.map((w, i) => `<div class="big slam d${i + 1}" data-fit="880x215" style="font-size:230px">${esc(w)}</div>`).join("") });
+S.push({ len: 3.5, html: `<div class="label">Wear this tomorrow</div>` + DATA.outfit.map(o => `<div class="tick">${tick}<div class="mid" data-fit="780x200" style="font-size:100px">${esc(o)}</div></div>`).join("") });
+S.push({ len: 3, html: `<div class="label">My rule for 30 days</div><div class="big slam" data-fit="880x660" style="font-size:240px">${esc(DATA.rule)}</div>${underline}` });
+S.push({ len: 3, html: `<div class="big" data-fit="880x560" style="font-size:250px">${esc(DATA.endTop)}</div><div class="mid accent" data-fit="880x180" style="font-size:96px">${esc(DATA.endBottom)}</div>` });
+
+let at = 0;
+const stage = document.getElementById("stage");
+S.forEach(s => {
+  s.t = at; at += s.len;
+  s.el = document.createElement("div");
+  s.el.className = "scene";
+  s.el.innerHTML = s.html;
+  stage.appendChild(s.el);
+});
+const TOTAL = at;
+
+function fitAll() {
+  document.querySelectorAll("[data-fit]").forEach(el => {
+    const [w, h] = el.dataset.fit.split("x").map(Number);
+    let size = parseFloat(el.style.fontSize);
+    el.style.width = w + "px";
+    while ((el.scrollHeight > h || el.scrollWidth > w) && size > 40) { size -= 4; el.style.fontSize = size + "px"; }
+  });
+}
+function scale() {
+  const k = Math.min(window.innerWidth / 1080, window.innerHeight / 1920);
+  stage.style.transform = `scale(${k})`;
+  const wrap = document.getElementById("wrap");
+  wrap.style.width = 1080 * k + "px"; wrap.style.height = 1920 * k + "px";
+}
+function countUp() {
+  const el = document.getElementById("count"), end = DATA.total | 0, t0 = performance.now();
+  (function step(now) {
+    const p = Math.min(1, (now - t0) / 1200);
+    el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3)));
+    if (p < 1) requestAnimationFrame(step);
+  })(t0);
+}
+function show(i) {
+  S.forEach((s, j) => s.el.classList.toggle("on", j === i));
+  if (S[i] && S[i].onStart) S[i].onStart();
+}
+let timers = [];
+function play() {
+  timers.forEach(clearTimeout); timers = [];
+  document.body.classList.add("playing");
+  show(0);
+  S.forEach((s, i) => { if (i > 0) timers.push(setTimeout(() => show(i), s.t * 1000)); });
+  timers.push(setTimeout(() => document.body.classList.remove("playing"), TOTAL * 1000 + 800));
+}
+// For checking a frame: add #t=12 to the address to hold the scene at 12 seconds.
+function jump() {
+  const m = location.hash.match(/t=([\d.]+)/);
+  if (!m) return false;
+  const t = parseFloat(m[1]);
+  let i = S.findIndex(s => t >= s.t && t < s.t + s.len);
+  if (i < 0) i = S.length - 1;
+  document.body.classList.add("playing", "still");
+  S.forEach((s, j) => s.el.classList.toggle("on", j === i));
+  const c = document.getElementById("count");
+  if (c) c.textContent = DATA.total | 0;
+  return true;
+}
+
+window.addEventListener("resize", scale);
+document.getElementById("play").addEventListener("click", play);
+document.addEventListener("keydown", e => { if (e.code === "Space") play(); });
+scale(); fitAll();
+if (!jump()) show(0);
+</script>
+</body>
+</html>
