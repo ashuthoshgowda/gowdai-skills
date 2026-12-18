@@ -213,12 +213,10 @@ class CatalogTest(unittest.TestCase):
         page = self.build_with(catalog(["alpha"]))
         self.assertNotIn('data-f="fun"', page)
 
-    def test_projects(self):
-        projects = [{"name": "Thing", "state": "building", "what": "It <i>builds</i>."}]
-        page = self.build_with(catalog(["alpha"], projects=projects))
-        self.assertIn('data-f="projects"', page)
-        self.assertIn('dot hollow', page)
-        self.assertIn("It &lt;i&gt;builds&lt;/i&gt;.", page)
+    def test_no_projects_on_the_page(self):
+        page = self.build_with(catalog(["alpha"]))
+        self.assertNotIn("projects", page.lower())
+        self.assertIn("What do you want to do?", page)
 
     def test_refusals(self):
         bad_cat = catalog(["alpha"])
@@ -228,9 +226,8 @@ class CatalogTest(unittest.TestCase):
         for cat, msg in ((catalog([]), "no catalog entry for: alpha"),
                          (bad_cat, "not in categories"),
                          (no_try, "needs try"),
-                         (catalog(["alpha"], projects=[{"name": "P", "state": "live", "what": "x", "confirm": True}]),
-                          "owner's yes"),
-                         (catalog(["alpha"], projects=[{"name": "P", "state": "soon", "what": "x"}]), "live or building")):
+                         (catalog(["alpha"], projects=[{"name": "P", "state": "live", "what": "x"}]),
+                          "no projects")):
             with self.subTest(msg=msg), self.assertRaisesRegex(build.BuildError, msg):
                 self.build_with(cat)
 

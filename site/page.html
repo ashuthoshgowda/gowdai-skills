@@ -45,13 +45,6 @@ code{font:13px/1.4 Menlo,monospace;background:var(--panel);padding:2px 6px;borde
 .cp{font:inherit;font-size:13px;padding:2px 10px;margin-left:4px;border-radius:999px;border:1px solid rgba(10,10,10,.18);background:var(--paper);color:var(--ink);cursor:pointer}
 .cp.big{font-size:15px;padding:10px 18px;margin:0;background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .prompt pre{white-space:pre-wrap;font:14px/1.5 Menlo,monospace;background:var(--panel);border-radius:14px;padding:12px 14px;margin:14px 0 0}
-.proj{display:grid;grid-template-columns:28px 1fr;gap:4px 12px;border-top:1px solid var(--line);padding:18px 0}
-.sec+.proj{border-top:none}
-.dot{width:14px;height:14px;border-radius:50%;background:var(--ink);margin-top:7px}
-.dot.hollow{background:none;border:2px solid var(--ink)}
-.proj h3{font-weight:400;font-size:22px;letter-spacing:-.015em}
-.proj p{grid-column:2;font-size:16px}
-.proj .st{grid-column:2;color:var(--quiet);font-size:14px}
 .none{display:none;color:var(--quiet);margin:24px 0}
 [hidden]{display:none!important}
 .fine{color:var(--quiet);font-size:14px;margin-top:40px}
@@ -65,7 +58,7 @@ footer a{color:var(--quiet)}
 <h1>The skills I use <em>every day</em></h1>
 <p class="intro">{{intro}}</p>
 <p class="meta">{{meta}}</p>
-<input id="find" class="find" type="search" placeholder="Search skills and projects" aria-label="Search skills and projects" autocomplete="off">
+<input id="find" class="find" type="search" placeholder="What do you want to do? Try reel, design, check" aria-label="Search skills" autocomplete="off">
 <div class="chips">{{chips}}</div>
 <p id="none" class="none">Nothing found. Try "reel", "design" or "check".</p>
 {{sections}}

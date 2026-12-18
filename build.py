@@ -5,7 +5,7 @@ Repo layout (one source per skill):
     plugins/<name>/.claude-plugin/plugin.json
     plugins/<name>/skills/<name>/SKILL.md   (+ references/, scripts/)
     site/config.json   repo, marketplace name, owner, title, colour
-    site/catalog.json  page words: intro, groups, per skill what / who / try, projects (see load_catalog)
+    site/catalog.json  page words: intro, groups, per skill what / who / try (see load_catalog)
     site/prompts.json  free prompts, each with its date; one shows from its date (India time) on
     site/page.html     the page template
 
@@ -122,16 +122,16 @@ def first_sentence(text: str) -> str:
 
 
 def load_catalog(root: pathlib.Path, found) -> dict:
-    """site/catalog.json: the page words, the groups and the projects. Refuses what would show wrong or leak.
+    """site/catalog.json: the page words and the groups. Refuses what would show wrong or leak.
 
     {"intro": "...", "updated": "18 December 2026",
-     "categories": [{"id": "reels", "name": "Reels and video"}],
-     "skills": [{"id": "hooks", "name": "Hooks", "cat": "reels", "what": "...", "who": "...", "try": "..."}],
-     "projects": [{"name": "...", "state": "live" | "building", "what": "..."}]}
+     "categories": [{"id": "watch", "name": "Get people to watch"}],
+     "skills": [{"id": "hooks", "name": "Hooks", "cat": "watch", "what": "...", "who": "...", "try": "..."}]}
 
-    A skill in the catalog without a plugin folder shows as "Coming soon". A plugin without a catalog entry is
-    refused, so no skill ships without its words and group. A project marked "confirm": true is refused: it waits
-    for the owner's yes and must not reach the public repo.
+    A skill in the catalog without a plugin folder shows as "Coming soon"; the plugin folder alone makes it
+    downloadable. A plugin without a catalog entry is refused, so no skill ships without its words and group.
+    The page has no projects (owner, 18 Dec 2026): a non-empty "projects" list is refused, so none reaches the
+    public repo by mistake.
     """
     f = root / "site/catalog.json"
     if not f.is_file():
@@ -152,11 +152,8 @@ def load_catalog(root: pathlib.Path, found) -> dict:
     unlisted = sorted({fm["name"] for _, fm in found} - seen)
     if unlisted:
         raise BuildError(f"no catalog entry for: {', '.join(unlisted)} (add it to site/catalog.json)")
-    for p in cat.get("projects", []):
-        if p.get("confirm"):
-            raise BuildError(f"project {p.get('name')!r} waits for the owner's yes (confirm: true); keep it out of the catalog")
-        if p.get("state") not in ("live", "building") or not p.get("name") or not p.get("what"):
-            raise BuildError(f"project {p.get('name')!r}: needs a name, a what, and state live or building")
+    if cat.get("projects"):
+        raise BuildError("the page has no projects (owner, 18 Dec 2026); empty the projects list in site/catalog.json")
     return cat
 
 
@@ -185,15 +182,6 @@ def card(config: dict, s: dict, group: str, ready: bool) -> str:
 <p class="what">{e(s['what'])}</p><p class="who">For {e(who)}</p>
 <p class="try"><b>Try:</b> \u201c{e(s['try'])}\u201d <button class="cp" data-cp="{e(s['try'])}">Copy</button></p>
 <div class="act">{act}</div>
-</article>"""
-
-
-def project(p: dict) -> str:
-    e = html.escape
-    live = p["state"] == "live"
-    return f"""<article class="proj" data-kind="project" data-cat="projects" data-text="{e((p['name'] + ' ' + p['what']).lower())}">
-<span class="dot{'' if live else ' hollow'}"></span><h3>{e(p['name'])}</h3><p>{e(p['what'])}</p>
-<span class="st">{'Live' if live else 'Building'}</span>
 </article>"""
 
 
@@ -257,10 +245,6 @@ def page(template: str, config: dict, cat: dict, found, prompts: list[dict] | No
         if rows:
             chips.append(chip(c["id"], c["name"]))
             sections.append(section(c["id"], c["name"], rows))
-    projects = cat.get("projects", [])
-    if projects:
-        chips.append(chip("projects", "Projects"))
-        sections.append(section("projects", "Things I built with AI", [project(p) for p in projects]))
     total = len(cat.get("skills", []))
     used = len({s["cat"] for s in cat.get("skills", [])} & set(names))
     meta = f"{total} skills in {used} group{'' if used == 1 else 's'}, {len(ready)} ready to download."
