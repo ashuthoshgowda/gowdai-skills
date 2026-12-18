@@ -1,0 +1,6 @@
+{
+  "name": "video-qa",
+  "description": "Check a finished Reel before it goes out: format, loudness, true peak, the cover frame and contact sheets with Instagram's covered areas in red, then a person's look.",
+  "version": "1.0.0",
+  "license": "MIT"
+}

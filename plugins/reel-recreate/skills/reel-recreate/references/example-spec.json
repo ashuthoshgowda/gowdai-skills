@@ -1,0 +1,37 @@
+{
+  "title": "Example: a 12-second product reveal after a reference",
+  "post_id": "2026-12-31-example",
+  "aspect_ratio": "9:16",
+  "reference": {"file": "clean.mp4", "duration": 12.0},
+  "assets": {
+    "product": {"file": "real/product.jpg", "note": "a real photo of the real product, the only source for how it looks"},
+    "ref_S01": {"file": "clips/S01.mp4", "note": "the reference's opening shot, cropped and silent"}
+  },
+  "generations": [
+    {
+      "id": "G1",
+      "model": "seedance_2_5",
+      "mode": "omni_reference",
+      "duration": 5,
+      "resolution": "720p",
+      "generate_audio": false,
+      "takes": 2,
+      "covers": ["S01"],
+      "prompt": "Match the video reference for camera, framing and pacing. A hand sets the product from the image reference down on a wooden table in warm natural window light, true-to-life colours. Keep the product exactly as in the image reference. Ignore the objects held in the video reference. No tattoos. Hands at the edge of frame only, no faces. Slow push-in. No music. No on-screen text, captions, logos, scores or product screens.",
+      "medias": [
+        {"asset": "ref_S01", "role": "video_references"},
+        {"asset": "product", "role": "image_references"}
+      ]
+    }
+  ],
+  "timeline": [
+    {"id": "S01", "ref": [0.0, 4.5], "from": "G1", "in": 0.3, "out": 4.8, "caption": "Guess what happens next."},
+    {"id": "S02", "ref": [4.5, 9.0], "from": "real:product-demo.mov", "in": 1.0, "out": 5.5, "caption": "The real thing, filmed."},
+    {"id": "S03", "ref": [9.0, 12.0], "from": "render:end-card"}
+  ],
+  "edit": {
+    "captions": "every line, sentence case, inside the Reel safe zone",
+    "music": "Instagram's library, chosen in the app",
+    "ai_label": true
+  }
+}

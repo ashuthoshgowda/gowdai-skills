@@ -1,0 +1,10 @@
+{
+  "duration": 6, "fps": 30, "font": "",
+  "colors": {"text": "#ffffff", "highlight": "#ffd400", "shadow": "rgba(0,0,0,0.55)"},
+  "titles": [{"text": "Day 5 dare", "start": 0, "end": 1.6}],
+  "captions": [
+    {"text": "Everyone says Monday", "start": 0.3, "end": 1.8, "words": true},
+    {"text": "Monday never comes", "start": 1.8, "end": 3.6, "words": true, "highlight": ["never"]}
+  ],
+  "endCard": {"title": "Start today", "sub": "Link in bio", "start": 4.2}
+}

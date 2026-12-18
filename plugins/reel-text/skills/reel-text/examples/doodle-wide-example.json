@@ -1,0 +1,31 @@
+{
+  "format": "wide",
+  "duration": 7,
+  "fps": 30,
+  "background": "#FBF9F4",
+  "ink": "#141414",
+  "accent": "#B5332E",
+  "strokeWidth": 7,
+  "wobble": 1,
+  "font": "",
+  "audio": "",
+  "draws": [
+    { "shape": "person", "box": [220, 300, 300, 420], "start": 0.2, "dur": 1.0, "enter": "pop" },
+    { "shape": "chat", "box": [560, 180, 360, 260], "start": 1.2, "dur": 0.8, "enter": "pop" },
+    { "shape": "bulb", "box": [1200, 250, 260, 320], "start": 3.2, "dur": 1.0, "color": "accent", "enter": "pop" },
+    { "shape": "underline", "box": [1000, 860, 700, 100], "start": 5.6, "dur": 0.5, "color": "accent" }
+  ],
+  "writes": [
+    { "text": "You ask.", "box": [220, 780, 600, 110], "start": 2.7, "dur": 0.6, "end": 3.9, "size": 80, "italic": true, "enter": "slide" },
+    { "text": "It guesses the next word.", "box": [960, 700, 860, 160], "start": 4.5, "dur": 0.9, "size": 64, "enter": "scale" }
+  ],
+  "camera": [
+    { "at": 0, "dur": 2, "zoom": 1.2, "x": 600, "y": 450 },
+    { "at": 2.0, "dur": 0.6, "zoom": 1 },
+    { "at": 4.0, "dur": 0.5, "zoom": 1.15, "x": 1300, "y": 560 }
+  ],
+  "shakes": [
+    { "at": 4.6, "dur": 0.3, "px": 10 }
+  ],
+  "sounds": []
+}

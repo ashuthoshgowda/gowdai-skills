@@ -5,14 +5,89 @@
   },
   "plugins": [
     {
+      "name": "brief-intake",
+      "source": "./plugins/brief-intake",
+      "description": "Turn a vague content idea or a \"make a video like this\" into a locked ten-field brief before anything is made or paid for."
+    },
+    {
+      "name": "content-planning",
+      "source": "./plugins/content-planning",
+      "description": "Decide what you post on Instagram."
+    },
+    {
+      "name": "content-review",
+      "source": "./plugins/content-review",
+      "description": "The final check on any Instagram post before it goes out."
+    },
+    {
       "name": "hooks",
       "source": "./plugins/hooks",
       "description": "Write the hook of a Reel, the first second that decides whether a person keeps watching."
     },
     {
+      "name": "instagram-formats",
+      "source": "./plugins/instagram-formats",
+      "description": "Sizes, safe zones and structures for Instagram posts."
+    },
+    {
+      "name": "lens-reels",
+      "source": "./plugins/lens-reels",
+      "description": "Make lens Reels, 60 to 80 s story Reels that explain AI, tech or business through a world everyone knows (chess, cricket, poker, cooking, Formula 1)."
+    },
+    {
+      "name": "reel-recreate",
+      "source": "./plugins/reel-recreate",
+      "description": "Recreate a reference Instagram Reel, TikTok or ad as your own Reel."
+    },
+    {
+      "name": "reel-scout",
+      "source": "./plugins/reel-scout",
+      "description": "Find the reels that work in your niche each week and keep them in a swipe file with their public numbers, hook type and teardown score, then turn the best into your own versions for next week's plan a"
+    },
+    {
+      "name": "reel-text",
+      "source": "./plugins/reel-text",
+      "description": "Put your text on a finished reel cut with Remotion - captions that appear word by word with a highlight word, title slips and the end card - inside Instagram's safe zone, as a transparent overlay laid"
+    },
+    {
+      "name": "release-check",
+      "source": "./plugins/release-check",
+      "description": "Check a change is really live and working after a merge or deploy, for any website, app or API."
+    },
+    {
+      "name": "story-reels",
+      "source": "./plugins/story-reels",
+      "description": "Make story explainer Reels, short documentary-essay Instagram Reels (30 to 60 s) that tell one well-documented true story (a person's change, an expert's idea, a research finding), end on a learning a"
+    },
+    {
+      "name": "stranger-walk",
+      "source": "./plugins/stranger-walk",
+      "description": "Walk a website or app as a first-time stranger on a phone, score each step out of 10, and report where people get stuck, with proof (a screenshot, a count) for every finding."
+    },
+    {
+      "name": "top10-lists",
+      "source": "./plugins/top10-lists",
+      "description": "Make ranked list Reels and carousels (\"top 10 most powerful people in AI\", \"top 10 bars in your city\", \"top 10 places to eat\", \"top 10 properties\") that a stranger argues with, saves and sends."
+    },
+    {
       "name": "unslop",
       "source": "./plugins/unslop",
       "description": "Take the AI-generated look out of a static design - an Instagram carousel, a still, a cover, an end card, a brand direction or a moodboard - so it looks made by a person for this one account."
+    },
+    {
+      "name": "video-qa",
+      "source": "./plugins/video-qa",
+      "description": "Check a finished reel before delivery, as a second pair of eyes that did not make it - the format (a 1080x1920 reel or a 16:9 cut, H.264, fps, length), the loudness (-14 LUFS, true peak at most -1 dBT"
+    },
+    {
+      "name": "visual-production",
+      "source": "./plugins/visual-production",
+      "description": "Make Instagram assets real first."
+    },
+    {
+      "name": "wardrobe-roast",
+      "source": "./plugins/wardrobe-roast",
+      "description": "Read your clothing order emails, count what you really own, roast your shopping habits (kindly), find the gaps, plan outfits from what you already have, and make a ready 35 second Reel page you play a"
     }
   ]
 }

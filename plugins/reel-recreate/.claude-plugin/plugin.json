@@ -1,0 +1,6 @@
+{
+  "name": "reel-recreate",
+  "description": "Recreate a reference Reel as your own: break it into shots, analyse it through eight lenses, lock the brief, write a priced spec with Higgsfield prompts, then test, generate and cut to the reference's timeline.",
+  "version": "1.0.0",
+  "license": "MIT"
+}

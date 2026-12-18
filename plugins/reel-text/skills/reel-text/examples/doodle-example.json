@@ -1,0 +1,23 @@
+{
+  "duration": 7,
+  "fps": 30,
+  "background": "#FBF9F4",
+  "ink": "#141414",
+  "accent": "#B5332E",
+  "strokeWidth": 7,
+  "wobble": 1,
+  "font": "",
+  "audio": "",
+  "draws": [
+    { "shape": "person", "box": [110, 420, 220, 300], "start": 0.2, "dur": 1.2 },
+    { "shape": "chat", "box": [380, 330, 260, 200], "start": 1.4, "dur": 0.9 },
+    { "shape": "arrow", "box": [370, 600, 200, 100], "start": 2.4, "dur": 0.6 },
+    { "shape": "laptop", "box": [600, 520, 230, 200], "start": 3.0, "dur": 1.0 },
+    { "shape": "bulb", "box": [370, 760, 160, 200], "start": 4.4, "dur": 1.0, "color": "accent" },
+    { "shape": "underline", "box": [90, 1110, 560, 110], "start": 6.0, "dur": 0.5, "color": "accent" }
+  ],
+  "writes": [
+    { "text": "You ask.", "box": [90, 990, 360, 90], "start": 4.0, "dur": 0.6, "size": 72, "italic": true },
+    { "text": "It guesses the next word.", "box": [90, 1060, 740, 90], "start": 5.1, "dur": 0.9, "size": 64 }
+  ]
+}
