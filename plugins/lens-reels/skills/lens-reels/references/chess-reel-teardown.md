@@ -1,6 +1,8 @@
 # Teardown: the chess reel
 
-The reference: a public Instagram Reel by another creator, a media and consulting agency, posted in December 2026. It explains startup strategy through chess. 84 s, 16:9, 117 shots. This page describes its structure in our own words so you can learn the method. It does not copy the script. Word timing came from a transcript; sound notes are estimates from levels.
+Format learned from a Metro Media House reel on Instagram, 17 Dec 2026.
+
+The reference: a public Instagram Reel by Metro Media House, a media and consulting agency, posted in December 2026. It explains startup strategy through chess. 84 s, 16:9, 117 shots. This page describes its structure in our own words so you can learn the method. It does not copy the script. Word timing came from a transcript; sound notes are estimates from levels.
 
 ## Structure by part
 
