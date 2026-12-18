@@ -59,20 +59,22 @@ footer a{color:var(--quiet)}
 <p class="intro">{{intro}}</p>
 <p class="meta">{{meta}}</p>
 <input id="find" class="find" type="search" placeholder="What do you want to do?" aria-label="Search skills" autocomplete="off">
-<div class="chips">{{chips}}</div>
+<div class="chips" aria-label="Group">{{chips}}</div>
+{{industries}}
 <p id="none" class="none">Nothing found. Try "reel", "design" or "check".</p>
 {{sections}}
 <p class="fine">A skill is a folder of instructions that Claude reads when your task needs it. It runs nothing on its own. Read a skill before you add it. Source and licences: <a href="https://github.com/{{repo}}">github.com/{{repo}}</a>.</p>
 <footer><a href="https://www.instagram.com/the.gowdai/">Follow @the.gowdai for the next one</a><span>Field notes</span></footer>
 </main>
 <script>
-const q=document.getElementById('find'),chips=[...document.querySelectorAll('.chip')],items=[...document.querySelectorAll('[data-kind]')],secs=[...document.querySelectorAll('[data-sec]')],none=document.getElementById('none');let f='all';
+const q=document.getElementById('find'),items=[...document.querySelectorAll('[data-kind]')],secs=[...document.querySelectorAll('[data-sec]')],none=document.getElementById('none');let f='all',g='all';
 function run(){const t=q.value.trim().toLowerCase();let n=0;
-  for(const i of items){const ok=(f==='all'||i.dataset.cat===f)&&(!t||i.dataset.text.includes(t));i.hidden=!ok;n+=ok}
+  for(const i of items){const ok=(f==='all'||i.dataset.cat===f)&&(g==='all'||(i.dataset.ind||'').split(' ').includes(g))&&(!t||i.dataset.text.includes(t));i.hidden=!ok;n+=ok}
   for(const s of secs)s.hidden=![...s.querySelectorAll('[data-kind]')].some(i=>!i.hidden);
   none.style.display=n?'none':'block'}
 q.addEventListener('input',run);
-for(const c of chips)c.addEventListener('click',()=>{f=c.dataset.f;for(const d of chips)d.setAttribute('aria-pressed',d===c);run()});
+function row(sel,set){const cs=[...document.querySelectorAll(sel)];for(const c of cs)c.addEventListener('click',()=>{set(c);for(const d of cs)d.setAttribute('aria-pressed',d===c);run()})}
+row('.chip[data-f]',c=>f=c.dataset.f);row('.chip[data-i]',c=>g=c.dataset.i);
 for(const b of document.querySelectorAll('.cp')){const label=b.textContent;b.addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText(b.dataset.cp);b.textContent='Copied'}catch(e){b.textContent='Select and copy'}
   setTimeout(()=>b.textContent=label,1500)})}

@@ -232,6 +232,91 @@ class CatalogTest(unittest.TestCase):
                 self.build_with(cat)
 
 
+def make_pack(root: pathlib.Path, pack: str, names, desc: str | None = "Every step of one job.") -> None:
+    """A pack: one plugin holding several skills (plugins/<pack>/skills/<skill>/)."""
+    (root / "plugins" / pack / ".claude-plugin").mkdir(parents=True)
+    meta = {"name": pack} | ({"description": desc} if desc else {})
+    (root / "plugins" / pack / ".claude-plugin/plugin.json").write_text(json.dumps(meta))
+    for name in names:
+        folder = root / "plugins" / pack / "skills" / name
+        (folder / "scripts").mkdir(parents=True)
+        (folder / "SKILL.md").write_text(SKILL.format(name=name, desc=f"{name} does it.", extra=""))
+        (folder / "scripts/run.py").write_text("print(1)\n")
+
+
+class PackTest(unittest.TestCase):
+    """Industry packs: one plugin per industry with several skills, and an industry filter on the page."""
+
+    INDUSTRIES = [{"id": "mfg", "name": "Manufacturing"}, {"id": "retail", "name": "Retail and D2C"}]
+
+    def lib(self, d, cat=None, pack_desc="Every step of one job."):
+        root = pathlib.Path(d) / "lib"
+        skills = [entry("alpha"), {**entry("rfq-reader"), "industry": "mfg"},
+                  {**entry("quote-builder"), "industry": ["mfg", "retail"]}]
+        make_lib(root, {"alpha": "A."}, cat=cat or {**catalog([]), "skills": skills, "industries": self.INDUSTRIES})
+        make_pack(root, "manufacturing", ["rfq-reader", "quote-builder"], pack_desc)
+        return root
+
+    def test_pack_builds_one_zip_per_skill_and_one_plugin(self):
+        with tempfile.TemporaryDirectory() as d:
+            root, out = self.lib(d), pathlib.Path(d) / "s"
+            self.assertEqual(build.build(root, out), ["alpha", "quote-builder", "rfq-reader"])
+            with zipfile.ZipFile(out / "dl/rfq-reader.zip") as z:
+                self.assertEqual(sorted(z.namelist()), ["rfq-reader/SKILL.md", "rfq-reader/scripts/run.py"])
+            mp = json.loads((root / ".claude-plugin/marketplace.json").read_text())
+            self.assertEqual([(p["name"], p["source"]) for p in mp["plugins"]],
+                             [("alpha", "./plugins/alpha"), ("manufacturing", "./plugins/manufacturing")])
+            self.assertEqual(mp["plugins"][1]["description"], "Every step of one job.")
+            page = (out / "index.html").read_text()
+            rfq = page[page.index('id="rfq-reader"'):]
+            rfq = rfq[:rfq.index("</article>")]
+            self.assertIn("/plugin install manufacturing@lib", rfq)
+            self.assertIn("2 skills", rfq, "the card says the pack installs all its skills")
+            alpha = page[page.index('id="alpha"'):]
+            self.assertNotIn("skills", alpha[:alpha.index("</article>")].split("Claude Code")[1])
+
+    def test_industry_chips_and_card_data(self):
+        with tempfile.TemporaryDirectory() as d:
+            build.build(self.lib(d), pathlib.Path(d) / "s")
+            page = (pathlib.Path(d) / "s/index.html").read_text()
+            for i in ("all", "mfg", "retail"):
+                self.assertIn(f'data-i="{i}"', page)
+            self.assertIn('data-ind="mfg retail"', page)
+            self.assertIn("manufacturing", page[page.index('id="rfq-reader"'):].split("</article>")[0].split('data-text="')[1].split('"')[0])
+
+    def test_no_industries_no_industry_chips(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d) / "lib"
+            make_lib(root, {"alpha": "A."})
+            build.build(root, pathlib.Path(d) / "s")
+            self.assertNotIn("data-i=", (pathlib.Path(d) / "s/index.html").read_text())
+
+    def test_refusals(self):
+        base = {**catalog([]), "industries": self.INDUSTRIES,
+                "skills": [entry("alpha"), entry("rfq-reader"), entry("quote-builder")]}
+        unknown = json.loads(json.dumps(base))
+        unknown["skills"][1]["industry"] = "farming"
+        for cat, desc, msg in ((unknown, "Every step.", "industry 'farming' is not in industries"),
+                               (base, None, "manufacturing: a pack of 2 skills needs a description in plugin.json")):
+            with self.subTest(msg=msg), tempfile.TemporaryDirectory() as d:
+                with self.assertRaisesRegex(build.BuildError, msg):
+                    build.build(self.lib(d, cat, desc), pathlib.Path(d) / "s")
+
+    def test_skill_names_unique_across_packs(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = self.lib(d)
+            make_pack(root, "retail", ["rfq-reader"])
+            with self.assertRaisesRegex(build.BuildError, "rfq-reader is in two plugins"):
+                build.build(root, pathlib.Path(d) / "s")
+
+    def test_plugin_with_no_skills_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = self.lib(d)
+            make_pack(root, "empty", [])
+            with self.assertRaisesRegex(build.BuildError, "empty: no skills"):
+                build.build(root, pathlib.Path(d) / "s")
+
+
 class LibraryTest(unittest.TestCase):
     """The real library in this folder builds, and holds nothing private."""
 
