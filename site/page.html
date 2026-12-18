@@ -14,7 +14,7 @@ body{color:var(--ink);font:400 17px/1.5 -apple-system,"SF Pro Text","Helvetica N
 main{max-width:680px;margin:0 auto;padding-block:40px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .kicker{color:var(--quiet);font-size:15px}
 h1{font-weight:400;letter-spacing:-.025em;line-height:1.04;font-size:clamp(40px,10vw,64px);margin:18px 0 16px}
-h1 em{font-family:"Iowan Old Style","Palatino",Georgia,serif;font-style:italic;color:var(--hot);letter-spacing:0}
+h1 em{font-family:"Iowan Old Style","Palatino",Georgia,serif;font-style:italic;color:var(--hot);letter-spacing:0;white-space:nowrap}
 .intro{font-size:19px;max-width:32em}
 .meta{color:var(--quiet);font-size:15px;margin-top:10px}
 .find{display:block;width:100%;margin:32px 0 14px;padding:14px 16px;font:inherit;color:var(--ink);border:1px solid rgba(10,10,10,.18);border-radius:14px;background:var(--paper);-webkit-appearance:none}
@@ -58,7 +58,7 @@ footer a{color:var(--quiet)}
 <h1>The skills I use <em>every day</em></h1>
 <p class="intro">{{intro}}</p>
 <p class="meta">{{meta}}</p>
-<input id="find" class="find" type="search" placeholder="What do you want to do? Try reel, design, check" aria-label="Search skills" autocomplete="off">
+<input id="find" class="find" type="search" placeholder="What do you want to do?" aria-label="Search skills" autocomplete="off">
 <div class="chips">{{chips}}</div>
 <p id="none" class="none">Nothing found. Try "reel", "design" or "check".</p>
 {{sections}}
